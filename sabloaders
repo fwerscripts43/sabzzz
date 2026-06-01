@@ -1,0 +1,120 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+loadstring(game:HttpGet("https://raw.githubusercontent.com/fwerscripts43/Kuni-SRC/refs/heads/main/Kuni%20Main", true))()
+
+-- ========================
+-- Small Draggable UI
+-- ========================
+
+local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "QuickToolsGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Name = "MainFrame"
+frame.Size = UDim2.new(0, 160, 0, 110)
+frame.Position = UDim2.new(0, 20, 0, 20)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = frame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.Text = "Quick Tools"
+title.TextColor3 = Color3.fromRGB(200, 200, 200)
+title.TextScaled = true
+title.Font = Enum.Font.GothamSemibold
+title.Parent = frame
+
+-- REJOIN Button
+local rejoinButton = Instance.new("TextButton")
+rejoinButton.Size = UDim2.new(0.9, 0, 0, 35)
+rejoinButton.Position = UDim2.new(0.05, 0, 0, 35)
+rejoinButton.BackgroundColor3 = Color3.fromRGB(200, 40, 40)
+rejoinButton.Text = "REJOIN"
+rejoinButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+rejoinButton.TextScaled = true
+rejoinButton.Font = Enum.Font.GothamBold
+rejoinButton.Parent = frame
+
+local rejoinCorner = Instance.new("UICorner")
+rejoinCorner.CornerRadius = UDim.new(0, 8)
+rejoinCorner.Parent = rejoinButton
+
+-- AUTO LOAD Toggle
+local autoLoadEnabled = true
+local autoButton = Instance.new("TextButton")
+autoButton.Size = UDim2.new(0.9, 0, 0, 35)
+autoButton.Position = UDim2.new(0.05, 0, 0, 75)
+autoButton.BackgroundColor3 = Color3.fromRGB(0, 170, 80)
+autoButton.Text = "AUTO LOAD: ON"
+autoButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+autoButton.TextScaled = true
+autoButton.Font = Enum.Font.GothamBold
+autoButton.Parent = frame
+
+local autoCorner = Instance.new("UICorner")
+autoCorner.CornerRadius = UDim.new(0, 8)
+autoCorner.Parent = autoButton
+
+-- Draggable
+local dragging = false
+local dragStart, startPos
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+title.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+-- Toggle AUTO LOAD
+autoButton.MouseButton1Click:Connect(function()
+    autoLoadEnabled = not autoLoadEnabled
+    if autoLoadEnabled then
+        autoButton.Text = "AUTO LOAD: ON"
+        autoButton.BackgroundColor3 = Color3.fromRGB(0, 170, 80)
+    else
+        autoButton.Text = "AUTO LOAD: OFF"
+        autoButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+    end
+end)
+
+-- Fast Rejoin
+rejoinButton.MouseButton1Click:Connect(function()
+    rejoinButton.Text = "REJOINING..."
+    rejoinButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+    
+    -- No delay - instant as possible
+    if autoLoadEnabled then
+        -- You can paste this full script again after rejoin for auto load
+        print("✅ Auto Load enabled - Run this script again after rejoin")
+    end
+    
+    TeleportService:Teleport(game.PlaceId, player)
+end)
